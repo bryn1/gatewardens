@@ -13,12 +13,15 @@
 # mount: the spawn-gate eye billboards, same build_cores hook. G2
 # (MC 11694) adds the fourth: the lit lane bands, same hook, builder
 # lives in lane_bands.gd. V-A (MC 12081) adds the fifth: the fortress
-# plateau, same hook, builder lives in diorama.gd.
+# plateau, same hook, builder lives in diorama.gd. V-F (MC 12111) adds
+# the sixth: the static rim decor (instanced trees/rocks), same hook,
+# builder lives in decor.gd.
 # Zero step order / zero sim data touched — the lane rows, waypoints
 # and core records are byte-identical; git show proves it.
 extends RefCounted
 
 const CORE_OBJ := preload("res://scripts/core_obj.gd")
+const DECOR := preload("res://scripts/decor.gd")
 const DIORAMA := preload("res://scripts/diorama.gd")
 const LANE_BANDS := preload("res://scripts/lane_bands.gd")
 const MESH_CORE := preload("res://assets/mesh_core.tres")
@@ -101,6 +104,11 @@ static func build_cores(m) -> void:
 	# — cliff skirt + rim + gatehouses + keep UNDER/AROUND the play plane,
 	# same visual-mount home, zero sim data, ground transform untouched.
 	DIORAMA.build_fortress(m)
+	# V-F hook (DECLARED, MC 12111, V16-PLAN-c2 §3): STATIC instanced rim
+	# decor (trees/rocks) on the fortress rim walls — same visual-mount
+	# home, const-only layout (zero RNG), zero per-frame code, zero sim
+	# data, nothing inside the play plane.
+	DECOR.build_decor(m)
 
 
 # D-2 shared read (MC 11723, v1.3 clean-code W2): the RAW map_def lane
