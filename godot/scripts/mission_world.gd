@@ -12,13 +12,15 @@
 # visual-mount file the brief names. G1 (MC 11690) adds the third such
 # mount: the spawn-gate eye billboards, same build_cores hook. G2
 # (MC 11694) adds the fourth: the lit lane bands, same hook, builder
-# lives in lane_bands.gd.
+# lives in lane_bands.gd. V-B (MC 12082) adds the fifth: the turret-aim
+# observer node (tower_aim.gd), same hook, read-only over the sim.
 # Zero step order / zero sim data touched — the lane rows, waypoints
 # and core records are byte-identical; git show proves it.
 extends RefCounted
 
 const CORE_OBJ := preload("res://scripts/core_obj.gd")
 const LANE_BANDS := preload("res://scripts/lane_bands.gd")
+const TOWER_AIM := preload("res://scripts/tower_aim.gd")
 const MESH_CORE := preload("res://assets/mesh_core.tres")
 const MAT_CORE := preload("res://assets/mat_core.tres")
 const SPRITE_BANK := preload("res://scripts/sprite_bank.gd")
@@ -95,6 +97,13 @@ static func build_cores(m) -> void:
 	# G2 hook (DECLARED, MC 11694): lit bands on the GROUND lane polylines
 	# of m.lanes — same visual-mount home, read-only, air lanes unbanded.
 	LANE_BANDS.paint_lane_bands(m)
+	# V-B hook (DECLARED, MC 12082): the turret-aim OBSERVER mounts as a
+	# mission-root child here (the HERO_RIG code-mount idiom — mission.gd
+	# at its 400 ceiling adds ZERO lines); it processes after the root's
+	# step(), reads published state only, writes Turret yaws only.
+	var aim := TOWER_AIM.new()
+	aim.name = "TowerAim"
+	m.add_child(aim)
 
 
 # D-2 shared read (MC 11723, v1.3 clean-code W2): the RAW map_def lane
